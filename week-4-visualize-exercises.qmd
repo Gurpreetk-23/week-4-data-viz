@@ -1,6 +1,6 @@
 ---
 title: "Visualize Data"
-author: "Your Name"
+author: "Gurpreet Kaur"
 format: gfm
 execute: 
   echo: true
@@ -24,7 +24,7 @@ Try your code again
 ```{r}
 #| label: setup
 #| include: false
-
+library(tidyverse)
 
 
 ```
@@ -37,7 +37,7 @@ Add a setup chunk that loads the tidyverse packages.
 
 
 ```{r}
-#| label: add-label-0
+#| label: read data
 head(mpg)
 ```
 
@@ -47,8 +47,9 @@ head(mpg)
 Run the code on the slide to make a graph. Pay strict attention to spelling, capitalization, and parentheses!
 
 ```{r}
-#| label: add-label-1
-#add code
+#| label: scatterplot
+ggplot(data = mpg) +
+  geom_point(mapping = aes(x = displ, y = hwy))
 ```
 
 
@@ -57,9 +58,9 @@ Run the code on the slide to make a graph. Pay strict attention to spelling, cap
 Replace this scatterplot with one that draws boxplots. Use the cheatsheet. Try your best guess.
 
 ```{r}
-#| label: add-label-2
+#| label: boxplot
 ggplot(data = mpg) +
-  geom_point(mapping = aes(x = class, y = hwy))
+  geom_boxplot(mapping = aes(x = class, y = hwy))
 ```
 
 
@@ -68,7 +69,9 @@ ggplot(data = mpg) +
 Make a histogram of the `hwy` variable from `mpg`. Hint: do not supply a y variable.
 
 ```{r}
-#| label: add-label-3
+#| label: histogram
+ggplot(data = mpg) +
+  geom_histogram(aes(x = hwy))
 ```
 
 ## Your Turn 4
@@ -76,7 +79,9 @@ Make a histogram of the `hwy` variable from `mpg`. Hint: do not supply a y varia
 Use the help page for `geom_histogram` to make the bins 2 units wide.
 
 ```{r}
-#| label: add-label-4
+#| label: histogram with bin width
+ggplot(data = mpg) +
+  geom_histogram(aes(x = hwy), binwidth = 2, fill = 'blue', color = 'black')
 ```
 
 
@@ -85,10 +90,16 @@ Use the help page for `geom_histogram` to make the bins 2 units wide.
 Add `color`, `size`, `alpha`, and `shape` aesthetics to your graph. Experiment.  
 
 ```{r}
-#| label: add-label-5
+#| label: adding color
 ggplot(data = mpg) +
   geom_point(mapping = aes(x = displ, 
-                           y = hwy))
+                           y = hwy,
+                           color = class)) +
+labs(x = "Engine size displacement",
+     y = "Highway Mileage",
+     color = "Class of vehicle",
+     title = "The bigger the engine the less mileage we get on highway") +
+  theme_light()
 ```
 
 ## Help Me
@@ -102,9 +113,13 @@ What do `facet_grid()` and `facet_wrap()` do?
 q <- ggplot(mpg) + geom_point(aes(x = displ, y = hwy))
 
 q + facet_grid(. ~ cyl)
+# makes one row, four columns by cyl
 q + facet_grid(drv ~ .)
+# makes three rpws, one column by drv
 q + facet_grid(drv ~ cyl)
+#makes three rows by drv, four columns by cyl
 q + facet_wrap(~ class)
+#makes a graph for each value in class
 ```
 
 
@@ -113,7 +128,15 @@ q + facet_wrap(~ class)
 Make a bar chart `class` colored by `class`. Use the help page for `geom_bar` to choose a "color" aesthetic for class.
 
 ```{r}
-#| label: add-label-6
+#| label: bar plot
+ggplot(mpg) +
+  geom_bar(aes(x = class, 
+               fill = drv), 
+           position = "dodge") +
+  labs(x = "Class of vehicle",
+       y = "Number of vehicles in sample",
+       fill = "Type of Drive")+
+  theme_bw()
 ```
 
 ## Quiz
@@ -121,10 +144,15 @@ Make a bar chart `class` colored by `class`. Use the help page for `geom_bar` to
 What will this code do?
 
 ```{r}
-ggplot(mpg) + 
-  geom_point(aes(displ, hwy)) +
-  geom_smooth(aes(displ, hwy)) 
-#  ggsave("example.jpg")
+#| label: plot-with-displ-hwy-class
+ggplot(mpg, aes(x = displ, y = hwy)) + 
+  geom_point(aes(color = class)) +
+  geom_smooth(color = "black", 
+              se = FALSE,
+              method = "lm")+
+  scale_color_viridis_d()
+
+#ggsave("example.jpg", width = 6, height = 4)
 ```
 
 
@@ -137,6 +165,6 @@ You can use this starter code template to make thousands of graphs with **ggplot
 ```{r}
 #| label: template
 #| eval: false
-ggplot(data = <DATA>) +
-  <GEOM_FUNCTION>(mapping = aes(<MAPPINGS>))
+#ggplot(data = <DATA>) +
+  #<GEOM_FUNCTION>(mapping = aes(<MAPPINGS>))
 ```
